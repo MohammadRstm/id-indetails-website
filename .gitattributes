@@ -1,0 +1,2 @@
+# nginx.org's signing key is checked by its SHA-512 in the Dockerfile: Windows line endings would change it.
+deploy/nginx_signing.rsa.pub -text
