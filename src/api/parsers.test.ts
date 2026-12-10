@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveAssetUrl } from './config';
 import { apiErrorFrom } from './errors';
-import { apiProject } from './fixtures';
+import { apiJob, apiJobSummary, apiProject } from './fixtures';
 import {
   ParseError,
+  parseCareers,
   parseContactInfo,
+  parseJob,
+  parseJobSummary,
   parseList,
   parseLocation,
   parseProject,
@@ -166,5 +169,68 @@ describe('apiErrorFrom', () => {
     const error = apiErrorFrom(502, '<html>Bad gateway</html>');
     expect(error.code).toBe('http_error');
     expect(error.isValidation).toBe(false);
+  });
+});
+
+describe('careers', () => {
+  it('reads a job summary as the API sends it', () => {
+    expect(parseJobSummary(apiJobSummary)).toEqual({
+      slug: 'site-engineer',
+      title: 'Site engineer',
+      city: 'Beirut',
+      country: 'Lebanon',
+      countryCode: 'LB',
+      workplace: 'on_site',
+      contractType: 'full_time',
+      pay: { min: 1500, max: 2500, currency: 'USD' },
+      closesOn: '2027-01-31',
+      openedAt: '2026-12-01T09:00:00',
+    });
+  });
+
+  it('reads a job with no pay shown and no closing day', () => {
+    const job = parseJobSummary({ ...apiJobSummary, pay: null, closesOn: null });
+    expect(job.pay).toBeNull();
+    expect(job.closesOn).toBeNull();
+  });
+
+  it('reads a pay with only one end, and a pay with neither as none', () => {
+    expect(parseJobSummary({ ...apiJobSummary, pay: { min: 1200, max: null, currency: 'EUR' } }).pay).toEqual({ min: 1200, max: null, currency: 'EUR' });
+    expect(parseJobSummary({ ...apiJobSummary, pay: { min: null, max: null, currency: 'EUR' } }).pay).toBeNull();
+  });
+
+  it('refuses a summary it cannot show', () => {
+    for (const broken of [
+      { ...apiJobSummary, slug: 'Site Engineer' },
+      { ...apiJobSummary, workplace: 'office' },
+      { ...apiJobSummary, contractType: 'freelance' },
+      { ...apiJobSummary, countryCode: 'Lebanon' },
+      { ...apiJobSummary, closesOn: '31/01/2027' },
+      { ...apiJobSummary, openedAt: 'soon' },
+      { ...apiJobSummary, pay: { min: 1500, max: 2500, currency: 'dollars' } },
+      { ...apiJobSummary, pay: { min: -1, max: 2500, currency: 'USD' } },
+    ]) {
+      expect(() => parseJobSummary(broken), JSON.stringify(broken)).toThrow(ParseError);
+    }
+  });
+
+  it('reads one job with its text, dropping blank requirements', () => {
+    const job = parseJob({ ...apiJob, niceToHave: ['AutoCAD', '  ', 7] });
+    expect(job.summary.slug).toBe('site-engineer');
+    expect(job.description).toContain('slab to the keys');
+    expect(job.mustHave).toEqual(['Five years on residential sites', 'A civil engineering degree']);
+    expect(job.niceToHave).toEqual(['AutoCAD']);
+    expect(job.portfolio).toBe('optional');
+  });
+
+  it('refuses a job whose portfolio rule it does not know', () => {
+    expect(() => parseJob({ ...apiJob, portfolio: 'maybe' })).toThrow(ParseError);
+  });
+
+  it('reads the careers page, dropping a job it cannot show', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const jobs = parseCareers({ jobs: [apiJobSummary, { ...apiJobSummary, slug: '' }] });
+    expect(jobs.map((job) => job.slug)).toEqual(['site-engineer']);
+    expect(() => parseCareers([apiJobSummary])).toThrow(ParseError);
   });
 });

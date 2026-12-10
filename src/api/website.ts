@@ -1,3 +1,4 @@
+import type { Job, JobSummary } from '../data/job';
 import type { Office } from '../data/offices';
 import type { Project } from '../data/project';
 import type { ContactInfo, Service, SiteSettings, SocialLink } from '../data/site';
@@ -6,7 +7,9 @@ import { apiBaseUrl } from './config';
 import { ApiError, apiErrorFrom } from './errors';
 import {
   ParseError,
+  parseCareers,
   parseContactInfo,
+  parseJob,
   parseList,
   parseLocation,
   parseProject,
@@ -18,7 +21,7 @@ import {
 /**
  * The public website API (`/api/public/website`, built in the ID-Indetails
  * backend), where everything the site shows comes from. Every call is
- * anonymous and read-only except the contact form.
+ * anonymous and read-only except the contact form and job applications.
  */
 
 async function request<T>(path: string, parse: (body: unknown) => T, init: RequestInit = {}): Promise<T> {
@@ -78,3 +81,49 @@ export const postContactMessage = (message: ContactMessage, signal?: AbortSignal
     () => undefined,
     { method: 'POST', body: JSON.stringify(message), headers: { 'Content-Type': 'application/json' }, signal },
   );
+
+/** The jobs taking applications, newest first. */
+export const getCareers = (signal?: AbortSignal): Promise<JobSummary[]> => get('/careers', parseCareers, signal);
+
+/** One job with its text; a job that no longer takes applications, or never existed, is a 404. */
+export const getJob = (slug: string, signal?: AbortSignal): Promise<Job> => get(`/careers/${encodeURIComponent(slug)}`, parseJob, signal);
+
+/**
+ * Sends a job application with its CV, as multipart form data (the API answers
+ * 202). It goes through XMLHttpRequest rather than fetch, which can't tell how
+ * much of an upload has gone: `onProgress` gets the share sent so far, from 0
+ * to 1, so a slow connection shows its progress. Failures are an `ApiError`
+ * like every other call (`applicationFailure` in `lib/application.ts` says
+ * what to tell the applicant).
+ */
+export function postApplication(form: FormData, onProgress: (sent: number) => void, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const request = new XMLHttpRequest();
+    request.open('POST', `${apiBaseUrl}/careers/applications`);
+    request.setRequestHeader('Accept', 'application/json');
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
+    };
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) {
+        resolve();
+        return;
+      }
+      let body: unknown = null;
+      try {
+        body = JSON.parse(request.responseText);
+      } catch {
+        // not the API's error shape (a proxy's page, for example): apiErrorFrom reads the status alone
+      }
+      reject(apiErrorFrom(request.status, body));
+    };
+    request.onerror = () => reject(new ApiError(0, 'network_error', 'The server could not be reached.'));
+    request.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
+    signal?.addEventListener('abort', () => request.abort(), { once: true });
+    request.send(form);
+  });
+}

@@ -44,6 +44,11 @@ export function SiteFooter({ socialLinks, onNavigate, onCookieSettings, underCon
               </li>
             )}
             <li>
+              <PageLink page="careers" onNavigate={onNavigate}>
+                Careers
+              </PageLink>
+            </li>
+            <li>
               <PageLink page="contact" onNavigate={onNavigate}>
                 Contact
               </PageLink>

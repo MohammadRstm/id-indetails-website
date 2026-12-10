@@ -1,4 +1,5 @@
 import { analyticsConfigured } from '../analytics/analytics';
+import { APPLICANT_NOTICE_VERSION } from '../lib/application';
 
 /**
  * PLACEHOLDER: the company's own details and choices, to be confirmed (and
@@ -47,6 +48,43 @@ export function PrivacyPage({ onCookieSettings }: { onCookieSettings?: () => voi
             When you use the contact form we receive your name, your email address, your phone number if you give one, and your
             message. They are emailed to our studio so that we can reply; the website itself doesn’t keep them. We keep enquiries in
             our mailbox for {NOTICE.mailboxRetention}, unless we go on to work together.
+          </p>
+        </section>
+
+        <section className="privacy__section" id="applicants" aria-labelledby="privacy-applicants">
+          <h2 className="section-title" id="privacy-applicants">
+            Applying for a job
+          </h2>
+          <p>
+            When you apply on our careers page, for a job or with no job in mind, we receive what you enter: your name and email
+            address; your phone number, city and country if you give them; your CV; your earliest start date and the monthly pay you
+            expect, if you give them; for a job, whether you can work in its country or would need a visa; your portfolio link, when
+            the job asks for one or you give it; how you heard about us; and, when you followed a shared link, where it was shared
+            (LinkedIn, for example). We never ask for a photo, your date of birth, gender, marital status, nationality or religion, and
+            your CV doesn’t need them.
+          </p>
+          <p>
+            We use your application only to consider you for the job you applied for (or, if you ask us to keep your CV, for other
+            roles) and to contact you about it. We email you once to confirm it arrived. A person reads every application and makes
+            every decision: nothing turns anyone down or ranks them automatically.
+          </p>
+          <p>
+            Your answers are kept in our internal hiring system and your CV in private file storage (Cloudflare R2), never at a public
+            address. Only the people at ID-Indetails who handle hiring can see them.
+          </p>
+          <p>
+            An AI tool may help us read CVs against a job’s requirements: Claude, an AI model made by Anthropic, reads the CV and the
+            job and points out where the CV shows each requirement, for the person reviewing it. It doesn’t decide, rank or turn
+            anyone down.
+          </p>
+          <p>
+            We keep your application while its job is open. We then delete it, with your CV, six months after the job closes (six
+            months after you send it, for an application with no job), or after 12 months if you asked us to keep your CV for other
+            roles. You can ask us to delete it sooner at any time by writing to {NOTICE.contactEmail}.
+          </p>
+          <p>
+            This part of the notice is version {APPLICANT_NOTICE_VERSION}, and we keep with your application the version you agreed
+            to.
           </p>
         </section>
 
