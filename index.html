@@ -3,13 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Between the page-head markers, the server puts each page's own title and tags (deploy/page.js); these are
+         the defaults, kept when the API can't be asked. -->
+    <!--page-head-->
+    <title>ID-Indetails · Architecture, interior design and construction</title>
     <meta name="description" content="ID-Indetails is an architecture studio. Explore our villas, residences and hotels on an interactive 3D globe." />
+    <!--/page-head-->
     <meta name="theme-color" content="#0a0a0b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>ID-Indetails · Architecture</title>
+    <!-- The page's text for crawlers is hidden: the app draws the page instead. Without scripts, it is the page. -->
+    <style>
+      .page-text {
+        display: none;
+      }
+    </style>
+    <noscript>
+      <style>
+        .page-text {
+          display: block;
+          padding: 1.5rem;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--page-body--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

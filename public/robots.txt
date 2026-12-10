@@ -1,0 +1,6 @@
+# Every crawler may read every page, search engines and AI assistants alike (README, "Search engines").
+# The pictures and the public API stay open too: Google reads them to draw the pages.
+User-agent: *
+Allow: /
+
+Sitemap: https://id-indetails.com/sitemap.xml
