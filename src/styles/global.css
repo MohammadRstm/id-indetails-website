@@ -2003,6 +2003,309 @@ select.filters__input {
   }
 }
 
+/* Careers: the open positions, a job's page and the application form -------- */
+
+.jobs {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.jobs__message {
+  margin-top: 28px;
+  color: var(--ink-soft);
+}
+
+.job-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.job-row__title {
+  font-size: clamp(24px, 2.2vw, 34px);
+  font-weight: 620;
+  font-stretch: 68%;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.job-row__facts {
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.job-row__terms {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.job-row__arrow {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  color: var(--accent);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.job-row:hover .job-row__title {
+  color: #fff;
+}
+
+.job-row:hover .job-row__arrow {
+  transform: translateX(6px);
+}
+
+.job-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.careers__lead {
+  max-width: 58ch;
+  margin-bottom: 40px;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.job__back {
+  margin-bottom: 40px;
+}
+
+.job__terms {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 72px clamp(48px, 7vw, 120px);
+  margin-top: clamp(56px, 7vw, 100px);
+}
+
+.job__text {
+  display: grid;
+  align-content: start;
+  gap: 48px;
+  max-width: 68ch;
+}
+
+.job__description {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-line;
+  color: var(--ink-soft);
+}
+
+.job__list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding-left: 1.2em;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.job__list li::marker {
+  color: var(--accent);
+}
+
+.application {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 720px;
+}
+
+.field__hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.field__file {
+  padding: 6px 0;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 14px;
+}
+
+.field__file::file-selector-button {
+  margin-right: 14px;
+  padding: 10px 18px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.field__file::file-selector-button:hover {
+  background: var(--accent-soft);
+}
+
+.field[data-invalid='true'] .field__file::file-selector-button {
+  border-color: #ff6b6b;
+}
+
+.field__group {
+  display: flex;
+  gap: 12px;
+}
+
+.field__group > .field__input:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.field__currency {
+  flex: none;
+  width: auto;
+}
+
+.field__currency option {
+  background: var(--bg-raised);
+}
+
+.choice {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice > .field__label {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.choice__option,
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.choice__option input,
+.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.application__notice {
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: var(--bg-raised);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.application__notice a {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+  text-underline-offset: 4px;
+}
+
+.application__progress {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.application__progress progress {
+  flex: 1;
+  max-width: 200px;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--hairline-strong);
+  overflow: hidden;
+  appearance: none;
+}
+
+.application__progress progress::-webkit-progress-bar {
+  background: var(--hairline-strong);
+}
+
+.application__progress progress::-webkit-progress-value {
+  background: var(--accent);
+  transition: width 0.2s linear;
+}
+
+.application__progress progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.application__sent {
+  display: grid;
+  gap: 12px;
+  padding-top: 28px;
+  border-top: 1px solid var(--accent);
+}
+
+.application__done {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 620;
+  font-stretch: 68%;
+  line-height: 1.05;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.application__note {
+  color: var(--ink-soft);
+}
+
+/* Short fields side by side once there is room. */
+@media (min-width: 640px) {
+  .application {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 32px;
+  }
+
+  .application__title,
+  .application .field--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 960px) {
+  .job {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
 /* Privacy notice -------------------------------------------------------------- */
 
 .privacy {
@@ -2012,6 +2315,11 @@ select.filters__input {
   gap: clamp(48px, 6vw, 80px);
   max-width: 78ch;
   margin-top: clamp(56px, 8vw, 110px);
+}
+
+/* A link to a section (the application form's /privacy#applicants) stops below the header. */
+.privacy__section {
+  scroll-margin-top: calc(var(--header-h) + 24px);
 }
 
 .privacy__section p {
@@ -2278,6 +2586,13 @@ select.filters__input {
   }
 }
 
+/* Phones: the menu's three links leave no room for the logo's name, so only the mark shows (the link keeps its label). */
+@media (max-width: 469px) {
+  .site-header:has(.site-nav) .wordmark__name {
+    display: none;
+  }
+}
+
 @media (max-width: 420px) {
   .motion-toggle span {
     position: absolute;
@@ -2298,18 +2613,10 @@ select.filters__input {
   }
 }
 
-/* The narrowest phones: the logo's name and both links stay on one line, and a project's title fits a 15-letter word. */
+/* The narrowest phones: the menu stays on one line, and a project's title fits a 15-letter word. */
 @media (max-width: 359px) {
   .heading__title {
     font-size: 12.5vw;
-  }
-
-  .wordmark {
-    gap: 10px;
-  }
-
-  .wordmark__name {
-    font-size: 13.5px;
   }
 
   .site-nav {

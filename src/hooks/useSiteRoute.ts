@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type Page = 'home' | 'studio' | 'contact' | 'privacy';
+export type Page = 'home' | 'studio' | 'careers' | 'contact' | 'privacy';
 
 export type Route =
   /** `grid` opens the home page scrolled down to its grid of projects rather than at the globe. */
   | { page: Page; grid?: true }
-  | { page: 'project'; slug: string };
+  | { page: 'project'; slug: string }
+  /** A job opening, by its slug. */
+  | { page: 'job'; slug: string };
 
 const HOME: Route = { page: 'home' };
 const PROJECT_PATH = /^\/projects\/([^/]+)\/?$/;
-const PAGE_PATHS: Record<Page, string> = { home: '/', studio: '/studio', contact: '/contact', privacy: '/privacy' };
+const JOB_PATH = /^\/careers\/([^/]+)\/?$/;
+const PAGE_PATHS: Record<Page, string> = { home: '/', studio: '/studio', careers: '/careers', contact: '/contact', privacy: '/privacy' };
 /** The address of the old projects page, which is now the grid on the home page. */
 const OLD_PROJECTS_PATH = '/projects';
 /** The element id of the home page's grid, which a `grid` route scrolls to. */
@@ -24,10 +27,14 @@ interface RouteState {
 
 /** Reads a route from an address. Anything unrecognised is the home page. */
 export function routeFromPath(pathname: string): Route {
-  const project = PROJECT_PATH.exec(pathname);
-  if (project) {
+  for (const [pattern, page] of [
+    [PROJECT_PATH, 'project'],
+    [JOB_PATH, 'job'],
+  ] as const) {
+    const match = pattern.exec(pathname);
+    if (!match) continue;
     try {
-      return { page: 'project', slug: decodeURIComponent(project[1]) };
+      return { page, slug: decodeURIComponent(match[1]) };
     } catch {
       return HOME;
     }
@@ -39,7 +46,9 @@ export function routeFromPath(pathname: string): Route {
 }
 
 export function pathFor(route: Route): string {
-  return route.page === 'project' ? `/projects/${encodeURIComponent(route.slug)}` : PAGE_PATHS[route.page];
+  if (route.page === 'project') return `/projects/${encodeURIComponent(route.slug)}`;
+  if (route.page === 'job') return `/careers/${encodeURIComponent(route.slug)}`;
+  return PAGE_PATHS[route.page];
 }
 
 const wasPushed = (state: unknown) => typeof state === 'object' && state !== null && (state as RouteState).pushed === true;
@@ -54,7 +63,8 @@ const rememberScroll = () => window.history.replaceState({ ...window.history.sta
 
 /**
  * The page and the open project live in the address bar (`/`,
- * `/projects/<slug>`, `/studio`, `/contact`, `/privacy`) without the page ever
+ * `/projects/<slug>`, `/studio`, `/careers`, `/careers/<slug>`, `/contact`,
+ * `/privacy`) without the page ever
  * reloading: moving between them uses the History API, and the browser's
  * back and forward buttons move between the same views.
  */
@@ -108,6 +118,14 @@ export function useSiteRoute() {
     setRoute({ page });
   }, []);
 
+  /** A job's page, from the careers page. */
+  const openJob = useCallback((slug: string) => {
+    rememberScroll();
+    const next: Route = { page: 'job', slug };
+    window.history.pushState(null, '', pathFor(next));
+    setRoute(next);
+  }, []);
+
   /** The home page, scrolled down to its grid of projects. */
   const showGrid = useCallback(() => {
     rememberScroll();
@@ -115,5 +133,5 @@ export function useSiteRoute() {
     setRoute({ page: 'home', grid: true });
   }, []);
 
-  return { route, openProject, closeProject, goTo, showGrid };
+  return { route, openProject, closeProject, openJob, goTo, showGrid };
 }

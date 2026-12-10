@@ -15,3 +15,26 @@ export const apiProject = {
   showInConveyor: true,
   conveyorOrder: 3,
 };
+
+/** A job's summary exactly as the careers endpoints send it. */
+export const apiJobSummary = {
+  slug: 'site-engineer',
+  title: 'Site engineer',
+  city: 'Beirut',
+  country: 'Lebanon',
+  countryCode: 'LB',
+  workplace: 'on_site',
+  contractType: 'full_time',
+  pay: { min: 1500, max: 2500, currency: 'USD' },
+  closesOn: '2027-01-31',
+  openedAt: '2026-12-01T09:00:00',
+};
+
+/** One job, as `GET /careers/{slug}` sends it. */
+export const apiJob = {
+  summary: apiJobSummary,
+  description: 'Run our residential sites from the slab to the keys.\n\nYou report to the head of execution.',
+  mustHave: ['Five years on residential sites', 'A civil engineering degree'],
+  niceToHave: ['AutoCAD'],
+  portfolio: 'optional',
+};

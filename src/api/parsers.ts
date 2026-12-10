@@ -1,3 +1,14 @@
+import {
+  contractTypeLabel,
+  portfolioLabel,
+  workplaceLabel,
+  type Job,
+  type JobContractType,
+  type JobPay,
+  type JobPortfolio,
+  type JobSummary,
+  type JobWorkplace,
+} from '../data/job';
 import type { Office } from '../data/offices';
 import { CONCEPT_LIMIT, projectStatusLabel, type Project, type ProjectImage, type ProjectStatus } from '../data/project';
 import type { ContactInfo, Service, SiteSettings, SocialLink } from '../data/site';
@@ -20,6 +31,8 @@ type Json = Record<string, unknown>;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SLUG_MAX_LENGTH = 100;
 const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
+const CURRENCY_PATTERN = /^[A-Z]{3}$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function countryCode(source: Json, what: string): string {
   const code = text(source, 'countryCode', what);
@@ -155,6 +168,64 @@ export function parseSiteSettings(value: unknown): SiteSettings {
     faviconUrl: source.faviconUrl === null ? null : resolveAssetUrl(text(source, 'faviconUrl', 'settings')),
     underConstruction: source.underConstruction === undefined ? false : flag(source, 'underConstruction', 'settings'),
   };
+}
+
+/** A pay shown with neither end is no pay to show. */
+function pay(value: unknown, what: string): JobPay | null {
+  if (value == null) return null;
+  const source = object(value, what);
+  const end = (key: 'min' | 'max') => (source[key] == null ? null : number(source, key, what, [0, Number.MAX_SAFE_INTEGER]));
+  const currency = text(source, 'currency', what);
+  if (!CURRENCY_PATTERN.test(currency)) throw new ParseError(`${what}.currency "${currency}" is not an ISO 4217 code`);
+  const [min, max] = [end('min'), end('max')];
+  return min === null && max === null ? null : { min, max, currency };
+}
+
+export function parseJobSummary(value: unknown): JobSummary {
+  const source = object(value, 'job');
+  const slug = text(source, 'slug', 'job');
+  if (!SLUG_PATTERN.test(slug) || slug.length > SLUG_MAX_LENGTH) throw new ParseError(`job.slug "${slug}" is not URL-safe`);
+  const what = `job ${slug}`;
+  const closesOn = source.closesOn == null ? null : text(source, 'closesOn', what);
+  if (closesOn !== null && !DATE_PATTERN.test(closesOn)) throw new ParseError(`${what}.closesOn "${closesOn}" is not a date`);
+  const openedAt = text(source, 'openedAt', what);
+  if (Number.isNaN(Date.parse(openedAt))) throw new ParseError(`${what}.openedAt "${openedAt}" is not a date`);
+  return {
+    slug,
+    title: text(source, 'title', what),
+    city: text(source, 'city', what),
+    country: text(source, 'country', what),
+    countryCode: countryCode(source, what),
+    workplace: oneOf<JobWorkplace>(source, 'workplace', workplaceLabel, what),
+    contractType: oneOf<JobContractType>(source, 'contractType', contractTypeLabel, what),
+    pay: pay(source.pay, `${what}.pay`),
+    closesOn,
+    openedAt,
+  };
+}
+
+/** One job with its text. Blank requirements are dropped. */
+export function parseJob(value: unknown): Job {
+  const source = object(value, 'job');
+  const summary = parseJobSummary(source.summary);
+  const what = `job ${summary.slug}`;
+  const lines = (key: 'mustHave' | 'niceToHave') => {
+    const list = source[key] ?? [];
+    if (!Array.isArray(list)) throw new ParseError(`${what}.${key} is not a list`);
+    return list.filter((line): line is string => typeof line === 'string' && line.trim() !== '');
+  };
+  return {
+    summary,
+    description: text(source, 'description', what),
+    mustHave: lines('mustHave'),
+    niceToHave: lines('niceToHave'),
+    portfolio: oneOf<JobPortfolio>(source, 'portfolio', portfolioLabel, what),
+  };
+}
+
+/** The jobs taking applications, newest first. */
+export function parseCareers(value: unknown): JobSummary[] {
+  return parseList(object(value, 'careers').jobs, parseJobSummary, 'job');
 }
 
 /** Parses each row, dropping (and logging) any that do not fit, so the rest still show. */

@@ -6,6 +6,7 @@ describe('site addresses', () => {
     expect(routeFromPath('/')).toEqual({ page: 'home' });
     expect(routeFromPath('/studio')).toEqual({ page: 'studio' });
     expect(routeFromPath('/studio/')).toEqual({ page: 'studio' });
+    expect(routeFromPath('/careers')).toEqual({ page: 'careers' });
     expect(routeFromPath('/contact')).toEqual({ page: 'contact' });
     expect(routeFromPath('/privacy')).toEqual({ page: 'privacy' });
   });
@@ -15,6 +16,11 @@ describe('site addresses', () => {
     expect(routeFromPath('/projects/alfama-lofts/')).toEqual({ page: 'project', slug: 'alfama-lofts' });
   });
 
+  it('reads a job slug from its address', () => {
+    expect(routeFromPath('/careers/site-engineer')).toEqual({ page: 'job', slug: 'site-engineer' });
+    expect(routeFromPath('/careers/site-engineer/')).toEqual({ page: 'job', slug: 'site-engineer' });
+  });
+
   it('takes the old projects page to the grid on the home page', () => {
     expect(routeFromPath('/projects')).toEqual({ page: 'home', grid: true });
     expect(routeFromPath('/projects/')).toEqual({ page: 'home', grid: true });
@@ -22,13 +28,14 @@ describe('site addresses', () => {
   });
 
   it('treats every other address as the globe', () => {
-    for (const path of ['/projects/a/b', '/about', '/studio/team', '/project']) {
+    for (const path of ['/projects/a/b', '/about', '/studio/team', '/project', '/careers/a/b', '/career']) {
       expect(routeFromPath(path), path).toEqual({ page: 'home' });
     }
   });
 
   it('ignores malformed escapes instead of throwing', () => {
     expect(routeFromPath('/projects/%E0%A4%A')).toEqual({ page: 'home' });
+    expect(routeFromPath('/careers/%E0%A4%A')).toEqual({ page: 'home' });
   });
 
   it('round-trips every route through its address', () => {
@@ -37,7 +44,10 @@ describe('site addresses', () => {
       { page: 'studio' },
       { page: 'contact' },
       { page: 'privacy' },
+      { page: 'careers' },
       { page: 'project', slug: 'alfama-lofts' },
+      { page: 'job', slug: 'site-engineer' },
+      { page: 'job', slug: 'a b' },
       { page: 'project', slug: 'a b' },
       { page: 'project', slug: 'ü' },
     ] as const) {

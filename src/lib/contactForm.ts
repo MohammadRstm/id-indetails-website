@@ -18,9 +18,11 @@ export const MESSAGE_MAX_LENGTH = 4000;
 const NAME_MAX_LENGTH = 120;
 
 /** Deliberately simple: something@something.something, no spaces. The server should check again. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Digits with the usual separators and an optional leading +, at least 6 digits. */
 const PHONE_PATTERN = /^\+?[\d\s().-]{6,}$/;
+
+export const isPhone = (phone: string) => PHONE_PATTERN.test(phone) && phone.replace(/\D/g, '').length >= 6;
 
 export const emptyContactMessage: ContactMessage = { name: '', email: '', phone: '', message: '', website: '' };
 
@@ -38,7 +40,7 @@ export function validateContactMessage(values: ContactMessage): ContactErrors {
   if (!email) errors.email = 'Enter your email address.';
   else if (!EMAIL_PATTERN.test(email)) errors.email = 'Enter an email address like name@example.com.';
 
-  if (phone && (!PHONE_PATTERN.test(phone) || phone.replace(/\D/g, '').length < 6)) {
+  if (phone && !isPhone(phone)) {
     errors.phone = 'Enter a phone number using digits, spaces and an optional +.';
   }
 

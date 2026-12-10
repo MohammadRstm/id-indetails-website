@@ -4,6 +4,7 @@ import { PageLink } from './PageLink';
 
 const NAV: { page: Page; label: string }[] = [
   { page: 'studio', label: 'Studio' },
+  { page: 'careers', label: 'Careers' },
   { page: 'contact', label: 'Contact' },
 ];
 
