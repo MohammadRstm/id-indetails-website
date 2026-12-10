@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ProjectImage } from '../data/project';
 import { LoadedImage } from './LoadedImage';
 import { PhotoViewer } from './ProjectGallery';
+import { StressedText } from './StressedText';
 
 interface ProjectConceptProps {
   images: ProjectImage[];
@@ -41,7 +42,11 @@ export function ProjectConcept({ images, description, title }: ProjectConceptPro
       )}
       <div className="concept__text">
         <h3 id="concept-title">Concept</h3>
-        {description && <p className="project-page__lead">{description}</p>}
+        {description && (
+          <p className="project-page__lead">
+            <StressedText text={description} />
+          </p>
+        )}
       </div>
       {open !== null && <PhotoViewer images={images} start={open} title={`${title}, concept`} onClose={() => setOpen(null)} />}
     </section>

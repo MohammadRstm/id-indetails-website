@@ -13,6 +13,7 @@ import { LoadedImage } from './LoadedImage';
 import { ProjectConcept } from './ProjectConcept';
 import { ProjectGallery } from './ProjectGallery';
 import { ScrollLink } from './ScrollLink';
+import { StressedText } from './StressedText';
 
 interface ProjectHeadingProps {
   project: Project;
@@ -32,9 +33,9 @@ export function ProjectHeading({ project, onBack }: ProjectHeadingProps) {
         <p className="heading__eyebrow">
           {project.typeLabel} · {placeName(location)}
         </p>
-        <h2 className="heading__title" id="project-title">
+        <h1 className="heading__title" id="project-title">
           {project.title}
-        </h2>
+        </h1>
         <p className="heading__coords">
           {hasExactPosition(location) ? `${formatCoordinates(location.lat, location.lng)} · ` : ''}
           {project.year}
@@ -76,7 +77,9 @@ export function ProjectPage({ project, previous, next, onOpen, onContact }: Proj
       <div className="project-page__intro">
         <div className="project-page__about">
           <h3>Description</h3>
-          <p className="project-page__lead">{project.description}</p>
+          <p className="project-page__lead">
+            <StressedText text={project.description} />
+          </p>
         </div>
         <dl className="facts">
           <div>

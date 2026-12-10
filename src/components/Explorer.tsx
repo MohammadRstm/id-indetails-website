@@ -141,7 +141,8 @@ export function Explorer({ projects, offices, openSlug, active, onOpenProject, o
 
   return (
     <main className="explorer" id={active ? 'content' : undefined} hidden={!active} data-view={projectOpen ? 'project' : 'overview'}>
-      <h1 className="visually-hidden">ID-Indetails architecture projects</h1>
+      {/* An open project's title is the page's heading instead (ProjectHeading). */}
+      {!projectOpen && <h1 className="visually-hidden">ID-Indetails architecture projects</h1>}
       <div className="explorer__stage">
         {globeWanted && (
           <Suspense fallback={null}>
