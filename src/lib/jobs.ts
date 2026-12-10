@@ -82,3 +82,34 @@ export function jobPosting(job: Job, origin: string): Record<string, unknown> {
     url: `${origin}/careers/${encodeURIComponent(summary.slug)}`,
   };
 }
+
+/**
+ * Whether the page's head already has a JobPosting for the job at `url`: the server puts one there for the job the
+ * visit landed on (in a JSON-LD `@graph`, or on its own), and a second copy would give Google the same job twice.
+ * Takes the text of each JSON-LD script; one that isn't valid JSON is skipped. Jobs are matched by their address's
+ * path, so the site's www and bare names count as one.
+ */
+export function hasJobPosting(scripts: readonly string[], url: string): boolean {
+  return scripts.some((text) => {
+    let data: unknown;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return false;
+    }
+    const roots = Array.isArray(data) ? data : [data];
+    const items = roots.flatMap((root) => (isRecord(root) && Array.isArray(root['@graph']) ? root['@graph'] : [root]));
+    return items.some((item) => isRecord(item) && item['@type'] === 'JobPosting' && pathOf(item.url) === pathOf(url));
+  });
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+function pathOf(url: unknown): string | null {
+  if (typeof url !== 'string') return null;
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return null;
+  }
+}

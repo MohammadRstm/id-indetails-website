@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { Job } from '../data/job';
 import type { JobState } from '../hooks/useCareers';
 import type { Page } from '../hooks/useSiteRoute';
-import { dayText, jobFacts, jobPosting, payText } from '../lib/jobs';
+import { dayText, hasJobPosting, jobFacts, jobPosting, payText } from '../lib/jobs';
 import { ApplicationForm } from './ApplicationForm';
 import { ArrowLeftIcon, ArrowRightIcon } from './icons';
 import { PageLink } from './PageLink';
@@ -112,14 +112,18 @@ export function JobPage({ state, source, onNavigate }: JobPageProps) {
 
 /**
  * The job as schema.org JobPosting data in the page's head while it is open, for Google's job search. Google reads
- * data added by the page's script; a closed job's page has none, so the job leaves the search.
+ * data added by the page's script; a closed job's page has none, so the job leaves the search. When the server
+ * already put this job's JobPosting in the head (the job the visit landed on), the page adds none of its own.
  */
 function useJobPosting(job: Job | null) {
   useEffect(() => {
     if (!job) return;
+    const posting = jobPosting(job, window.location.origin);
+    const existing = [...document.head.querySelectorAll('script[type="application/ld+json"]')].map((tag) => tag.textContent ?? '');
+    if (hasJobPosting(existing, String(posting.url))) return;
     const script = document.createElement('script');
     script.type = 'application/ld+json';
-    script.textContent = JSON.stringify(jobPosting(job, window.location.origin));
+    script.textContent = JSON.stringify(posting);
     document.head.appendChild(script);
     return () => script.remove();
   }, [job]);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { apiJob } from '../api/fixtures';
 import { parseJob } from '../api/parsers';
 import type { Job } from '../data/job';
-import { dayText, jobFacts, jobPosting, payText } from './jobs';
+import { dayText, hasJobPosting, jobFacts, jobPosting, payText } from './jobs';
 
 const job: Job = parseJob(apiJob);
 const withSummary = (change: Partial<Job['summary']>): Job => ({ ...job, summary: { ...job.summary, ...change } });
@@ -78,5 +78,35 @@ describe('jobPosting', () => {
     expect(posting.description).toBe(
       '<p>Sites &lt;b&gt;&amp;&lt;/b&gt; &quot;keys&quot;<br>Line two</p><p>What you need:</p><ul><li>&lt;script&gt;</li></ul>',
     );
+  });
+});
+
+describe('hasJobPosting', () => {
+  const url = 'https://id-indetails.example/careers/site-engineer';
+  const organization = { '@type': 'Organization', '@id': 'https://id-indetails.example/#organization', name: 'ID-Indetails' };
+  const posting = { '@type': 'JobPosting', '@id': `${url}#job`, title: 'Site engineer', url };
+
+  it('finds the job the server described, in a graph or on its own', () => {
+    expect(hasJobPosting([JSON.stringify({ '@context': 'https://schema.org', '@graph': [organization, posting] })], url)).toBe(true);
+    expect(hasJobPosting([JSON.stringify(organization), JSON.stringify(posting)], url)).toBe(true);
+    expect(hasJobPosting([JSON.stringify([organization, posting])], url)).toBe(true);
+  });
+
+  it('matches the job by its path, whichever of the site’s names the server used', () => {
+    const www = { ...posting, url: 'https://www.id-indetails.example/careers/site-engineer' };
+    expect(hasJobPosting([JSON.stringify({ '@graph': [www] })], url)).toBe(true);
+    expect(hasJobPosting([JSON.stringify({ '@graph': [{ ...posting, url: 42 }] })], url)).toBe(false);
+  });
+
+  it('adds the job when the head describes another job, or none', () => {
+    const other = { ...posting, url: 'https://id-indetails.example/careers/architect' };
+    expect(hasJobPosting([JSON.stringify({ '@graph': [organization, other] })], url)).toBe(false);
+    expect(hasJobPosting([JSON.stringify({ '@graph': [organization] })], url)).toBe(false);
+    expect(hasJobPosting([], url)).toBe(false);
+  });
+
+  it('skips a script that is not valid JSON', () => {
+    expect(hasJobPosting(['{ not json', JSON.stringify(posting)], url)).toBe(true);
+    expect(hasJobPosting(['{ not json', 'null', '42'], url)).toBe(false);
   });
 });
