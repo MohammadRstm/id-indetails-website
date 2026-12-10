@@ -83,7 +83,8 @@ The GitHub remote still has its old name (`id-indetails-earth-portfolio`) and re
 
   The API's Deploy workflow never touches the website. Never start Publish unless asked.
 - **`deploy/nginx.conf`:**
-  - it serves the SPA and proxies only `/api/public/website/` to the API; every other `/api/` path is 404;
+  - it serves the SPA and proxies `/api/public/website/`, `/sitemap.xml` and `/llms.txt` to the API; every other `/api/` path is 404;
+  - every page address goes through `deploy/page.js` (njs), which takes the page's tags, text and status from the API and serves the plain page if the API doesn't answer. Page titles in `App.tsx` must match the API's (`WebsitePages`);
   - it sets a strict CSP and security headers.
   - **A new external origin** (font, script, image, iframe) must be added to the CSP, or it is blocked.
   - The headers are repeated in each `location` that adds its own `add_header`. Keep that when editing.
