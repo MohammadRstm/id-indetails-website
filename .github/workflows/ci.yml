@@ -115,6 +115,11 @@ jobs:
           curl -fs http://127.0.0.1:8081/robots.txt | grep -q '^Sitemap: ' || fail "robots.txt doesn't point to the sitemap"
           [ "$(curl -s -o /dev/null -w '%{redirect_url}' http://127.0.0.1:8081/index.html)" = "http://127.0.0.1:8081/" ] \
             || fail "index.html doesn't move to the home page on the visitor's own address"
+          shop='http://127.0.0.1:8081/?d=627011520301&channel=730ab2&from=shop.php%3Fid%3D15203-184'
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$shop")" = "410" ] || fail "an address of the old site's hacked shop doesn't answer 410"
+          grep -qi '^Content-Security-Policy:' <<< "$(curl -sI "$shop")" || fail "a 410 page loses the security headers"
+          [ "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8081/?d=1&channel=spring')" != "410" ] \
+            || fail "an ordinary query string is taken for the hacked shop"
 
       - name: Scan the image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
