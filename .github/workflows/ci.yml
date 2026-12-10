@@ -93,6 +93,29 @@ jobs:
           curl -fsI "http://127.0.0.1:8080$bundle" | grep -qi '^Cache-Control:.*immutable' || fail "bundles aren't cached"
           curl -fsI "http://127.0.0.1:8080$bundle" | grep -qi '^X-Content-Type-Options:' || fail "bundles lose the security headers"
 
+      # With a stand-in API (deploy/ci-api.conf): each page gets its own title, text and status from the API
+      # (deploy/page.js), and the sitemap comes from the API.
+      - name: Check the pages crawlers read
+        run: |
+          fail() { echo "::error::$1"; docker logs crawled 2>&1 | tail -50 || true; exit 1; }
+          docker network create site
+          docker run -d --name api --network site -v "$PWD/deploy/ci-api.conf:/etc/nginx/conf.d/default.conf:ro" \
+            nginxinc/nginx-unprivileged:stable-alpine
+          docker run -d --name crawled --network site -p 8081:8080 --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges id-indetails-website:ci
+          for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:8081/healthz && break; sleep 1; done
+
+          page=$(curl -fs http://127.0.0.1:8081/projects/alfama-lofts) || fail "a project page doesn't answer"
+          grep -q '<title>Alfama Lofts - ID-Indetails</title>' <<< "$page" || fail "a page doesn't get its own title"
+          grep -q '<div id="root"><h1>Alfama Lofts</h1></div>' <<< "$page" || fail "a page doesn't get its own text"
+          grep -q '/assets/[^"]*\.js' <<< "$page" || fail "a page loses the app"
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/nowhere)" = "404" ] || fail "an address that is no page doesn't answer 404"
+          grep -qi '^Content-Security-Policy:' <<< "$(curl -sI http://127.0.0.1:8081/nowhere)" || fail "a 404 page loses the security headers"
+          curl -fs http://127.0.0.1:8081/sitemap.xml | grep -q '<urlset' || fail "the sitemap isn't the API's"
+          curl -fs http://127.0.0.1:8081/robots.txt | grep -q '^Sitemap: ' || fail "robots.txt doesn't point to the sitemap"
+          [ "$(curl -s -o /dev/null -w '%{redirect_url}' http://127.0.0.1:8081/index.html)" = "http://127.0.0.1:8081/" ] \
+            || fail "index.html doesn't move to the home page on the visitor's own address"
+
       - name: Scan the image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

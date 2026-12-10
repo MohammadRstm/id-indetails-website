@@ -9,6 +9,7 @@ import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
 import { StudioPage } from './components/StudioPage';
 import { UnderConstruction } from './components/UnderConstruction';
+import { placeName } from './data/project';
 import { usePrefersReducedMotion } from './hooks/useMediaQuery';
 import { useProjects } from './hooks/useProjects';
 import { useSiteContent } from './hooks/useSiteContent';
@@ -42,9 +43,14 @@ export default function App() {
   useEffect(() => {
     const project = openSlug ? list?.find((item) => item.slug === openSlug) : undefined;
     const titles: Record<Route['page'], string> = {
-      home: `${SITE_TITLE} · Architecture`,
-      project: project ? `${project.title} · ${SITE_TITLE}` : projectMissing ? `Project not found · ${SITE_TITLE}` : SITE_TITLE,
-      studio: `Studio · ${SITE_TITLE}`,
+      // the same titles the server gives the pages for search engines (the API's WebsitePages)
+      home: `${SITE_TITLE} · Architecture, interior design and construction`,
+      project: project
+        ? `${project.title} · ${project.typeLabel} in ${placeName(project.location)} · ${SITE_TITLE}`
+        : projectMissing
+          ? `Project not found · ${SITE_TITLE}`
+          : SITE_TITLE,
+      studio: `Studio and services · ${SITE_TITLE}`,
       contact: `Contact · ${SITE_TITLE}`,
       privacy: `Privacy · ${SITE_TITLE}`,
     };

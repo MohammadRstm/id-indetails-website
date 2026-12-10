@@ -37,7 +37,8 @@ export function ProjectDock({ project, reducedMotion }: ProjectDockProps) {
   return (
     // The card's preview sits underneath, already loaded, so the dock is never blank while its own photo loads.
     <figure ref={dockRef} className="dock" style={{ backgroundImage: `url(${sizedSrc(project.thumbnail, PREVIEW_SIZE)})` }}>
-      <LoadedImage src={project.hero.src} alt={project.hero.alt} decoding="async" />
+      {/* The largest thing on a project's first screen, so the browser fetches it before the rest. */}
+      <LoadedImage src={project.hero.src} alt={project.hero.alt} decoding="async" fetchPriority="high" />
     </figure>
   );
 }
