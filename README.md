@@ -144,6 +144,8 @@ Everything comes from the public endpoints under `/api/public/website` (anonymou
 
 The contact form sends a hidden honeypot field, `website`; the API quietly drops messages where it is filled in.
 
+It also sends `source`, `medium` and `campaign`: the `utm_source`, `utm_medium` and `utm_campaign` of the address the visit landed on (`lib/landing.ts`), each left out when the link had none. They are read once as the site loads and kept in memory only. The API keeps the enquiry with them, so the studio can tell which social media link brought it.
+
 Besides 202 and a 400 with field errors, the contact form can get:
 - 429 `too_many_requests`: five messages an hour per visitor.
 - 503 `website_contact_unavailable`: no company email is set, and the API has no fallback address.

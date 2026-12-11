@@ -1,4 +1,5 @@
 import { browserStorage, readConsent, saveConsent, signalsNoTracking, type ConsentChoice } from './consent';
+import { landingSearch } from '../lib/landing';
 import { analyticsLocation } from './pageLocation';
 
 /**
@@ -30,9 +31,6 @@ declare global {
     dataLayer?: unknown[];
   }
 }
-
-// What the visit landed with, read before the grid tidies the address, so its campaign tags count.
-const landingSearch = typeof window === 'undefined' ? '' : window.location.search;
 
 let loaded = false;
 let granted = false;

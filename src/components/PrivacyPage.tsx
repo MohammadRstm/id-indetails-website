@@ -46,7 +46,9 @@ export function PrivacyPage({ onCookieSettings }: { onCookieSettings?: () => voi
           </h2>
           <p>
             When you use the contact form we receive your name, your email address, your phone number if you give one, and your
-            message. They are emailed to our studio so that we can reply; the website itself doesn’t keep them. We keep enquiries in
+            message. They are emailed to our studio so that we can reply, and kept in our internal system so that we can follow up. If
+            you arrived by a link from one of our social media posts or ads, the name of that campaign is kept with your message, so
+            that we know which link brought you. We delete an enquiry from that system 12 months after it arrives, and keep it in
             our mailbox for {NOTICE.mailboxRetention}, unless we go on to work together.
           </p>
         </section>

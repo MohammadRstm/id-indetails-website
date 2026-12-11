@@ -3,6 +3,7 @@ import type { Office } from '../data/offices';
 import type { Project } from '../data/project';
 import type { ContactInfo, Service, SiteSettings, SocialLink } from '../data/site';
 import type { ContactMessage } from '../lib/contactForm';
+import type { LandingTags } from '../lib/landing';
 import { apiBaseUrl } from './config';
 import { ApiError, apiErrorFrom } from './errors';
 import {
@@ -75,7 +76,7 @@ export const getSiteSettings = (signal?: AbortSignal): Promise<SiteSettings> => 
  * where a bot filled it in. Validation errors come back as an ApiError with
  * `fieldErrors` keyed name/email/phone/message.
  */
-export const postContactMessage = (message: ContactMessage, signal?: AbortSignal): Promise<void> =>
+export const postContactMessage = (message: ContactMessage & LandingTags, signal?: AbortSignal): Promise<void> =>
   request(
     '/contact-messages',
     () => undefined,
